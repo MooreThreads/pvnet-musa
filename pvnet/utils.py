@@ -179,6 +179,10 @@ def validate_gpu_config(config: DictConfig) -> None:
     accelerator = str(trainer_config.get("accelerator", "auto")).lower()
 
     num_available_gpus = torch.cuda.device_count()
+    if num_available_gpus == 0:
+        from pvnet.musa_accelerator import num_musa_devices
+
+        num_available_gpus = num_musa_devices()
 
     if num_available_gpus <= 1:
         return

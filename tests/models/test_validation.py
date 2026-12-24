@@ -82,6 +82,15 @@ def test_validate_gpu_config_allows_single_device_configs(
     validate_gpu_config(trainer_cfg(trainer))
 
 
+def test_validate_gpu_config_rejects_multi_musa_gpus(trainer_cfg, monkeypatch):
+    """Reject multi-GPU configs when CUDA has 0 devices and multiple MUSA GPUs exist."""
+    monkeypatch.setattr("pvnet.utils.torch.cuda.device_count", lambda: 0)
+    monkeypatch.setattr("pvnet.musa_accelerator.num_musa_devices", lambda: 2)
+
+    with pytest.raises(ValueError, match="does not support multi-GPU training"):
+        validate_gpu_config(trainer_cfg({"accelerator": "musa", "devices": "auto"}))
+
+
 def test_validate_batch_longer_sequence(batch, late_fusion_model):
     """Test validation raises error when solar longer than required"""
 
